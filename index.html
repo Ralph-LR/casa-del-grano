@@ -688,10 +688,10 @@ $('#co-form').onsubmit=e=>{
   e.preventDefault();
   const nm=$('#co-name').value.trim(),ph=$('#co-phone').value.trim(),em=$('#co-email').value.trim(),dl=$('#co-deliv').value;
   if(!nm||!ph||!em||!$('#cart-agree').checked)return;
-  const ord='CDG-'+(1000+Math.floor(Math.random()*8999)),sum=fm(C.reduce((a,x)=>a+x.q*x.p,0));
-  C=[];rc();$('#co-form').classList.remove('on');$('#co-form').reset();
-  $('#co-done').innerHTML=`<div class="co-title">Заказ № ${ord} оформлен</div><div>Заявка на имя <b>${nm}</b> принята в работу. Менеджер свяжется по телефону <b>${ph}</b> для подтверждения обжарки.</div><div class="co-meta">Копия отправлена на: ${em}<br>Доставка: ${dl}<br>Сумма заказа: <b>${sum}</b></div>`;
-  $('#co-done').classList.add('on');$('#checkout-btn').style.display='block';
+ const ord='CDG-'+(1000+Math.floor(Math.random()*8999)),sum=fm(C.reduce((a,x)=>a+x.q*x.p,0));
+C=[];rc();$('#ct').textContent='ОФОРМЛЕНО НА: '+sum;$('#co-form').classList.remove('on');$('#co-form').reset();
+$('#co-done').innerHTML=`<div class="co-title">Заказ № ${ord} оформлен</div><div>Заявка на имя <b>${nm}</b> принята в работу. Менеджер свяжется по телефону <b>${ph}</b> для подтверждения обжарки.</div><div class="co-meta">Копия отправлена на: ${em}<br>Доставка: ${dl}<br>Сумма заказа: <b>${sum}</b></div>`;
+$('#co-done').classList.add('on');$('#checkout-btn').style.display='block';
 };
 
 let sec=0;setInterval(()=>{sec++;const z=n=>String(n).padStart(2,'0');$('#rec').textContent=z(sec/3600|0)+':'+z(sec/60%60|0)+':'+z(sec%60)},1000);
@@ -1139,11 +1139,11 @@ $('#prod').onclick=e=>{
 
 $('#cs').innerHTML=P.map((p,i)=>`<div onclick="openProd(${i})"><b>${p[0]}</b><small>${p[1]}</small></div>`).join('');
 
-let C=[];function add(k,n,d,p){const l=C.find(x=>x.k==k);l?l.q++:C.push({k,n,d,p,q:1});rc();$('#cn').parentNode.style.background='var(--cm)';$('#cn').parentNode.style.color='var(--bk)';setTimeout(()=>{$('#cn').parentNode.style.background='';$('#cn').parentNode.style.color=''},300)}
+let C=[];function add(k,n,d,p){$('#co-done').classList.remove('on');const l=C.find(x=>x.k==k);l?l.q++:C.push({k,n,d,p,q:1});rc();$('#cn').parentNode.style.background='var(--cm)';$('#cn').parentNode.style.color='var(--bk)';setTimeout(()=>{$('#cn').parentNode.style.background='';$('#cn').parentNode.style.color=''},300)}
 function rc(){const t=C.reduce((a,x)=>a+x.q*x.p,0);$('#cn').textContent=C.reduce((a,x)=>a+x.q,0);$('#ct').textContent='ИТОГО: '+fm(t);
 $('#ci').innerHTML=C.length?C.map((x,k)=>`<div class="ln"><b>${x.n}</b><br>${x.d}<div><span class="q"><button data-k="${k}" data-d="-1">−</button> ${x.q} <button data-k="${k}" data-d="1">+</button></span><b>${fm(x.q*x.p)}</b></div></div>`).join(''):'<p style="padding:20px 0">Корзина пуста</p>'}
 $('#ci').onclick=e=>{const b=e.target.closest('[data-k]');if(b){const x=C[b.dataset.k];x.q+=+b.dataset.d;if(x.q<1)C.splice(b.dataset.k,1);rc()}};
-const oc=v=>{$('#cart').classList.toggle('on',v);$('#ov').classList.toggle('on',v);if(!v){$('#co-form').classList.remove('on');$('#checkout-btn').style.display='block'}};
+const oc=v=>{$('#cart').classList.toggle('on',v);$('#ov').classList.toggle('on',v);if(v&&!C.length)$('#co-done').classList.remove('on');if(!v){$('#co-form').classList.remove('on');$('#checkout-btn').style.display='block'}};
 $('#cb').onclick=()=>oc(1);$('#cx').onclick=()=>oc(0);$('#ov').onclick=()=>{oc(0);$('#menu').classList.remove('on')};rc();
 
 (function initHistory(){
